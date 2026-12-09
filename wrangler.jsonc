@@ -9,10 +9,20 @@
     "run_worker_first": ["/api/*"]
   },
   "observability": { "enabled": true },
+  // The most uploads the site takes in one day (UTC), whoever they come from. A Durable Object
+  // keeps the count.
+  "vars": { "DAILY_LIMIT": "200" },
+  "durable_objects": { "bindings": [{ "name": "COUNTER", "class_name": "DailyCounter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DailyCounter"] }],
   // One visitor can score 6 meetings a minute. Each one is an import on the Sparkle account.
   "ratelimits": [
-    { "name": "SCORE_LIMITER", "namespace_id": "4102", "simple": { "limit": 6, "period": 60 } }
+    { "name": "SCORE_LIMITER", "namespace_id": "4102", "simple": { "limit": 6, "period": 60 } },
+    // And open, follow or delete results 120 times a minute.
+    { "name": "READ_LIMITER", "namespace_id": "4112", "simple": { "limit": 120, "period": 60 } }
   ]
-  // Secret, set with `wrangler secret put SPARKLE_API_KEY`: the Sparkle API key.
+  // Secrets, each set with `wrangler secret put <NAME>`:
+  //   SPARKLE_API_KEY       the Sparkle API key
+  //   TURNSTILE_SITE_KEY    optional: with these two, an upload has to pass Cloudflare's bot check
+  //   TURNSTILE_SECRET_KEY
   // Once the domain is chosen, add: "routes": [{ "pattern": "<domain>", "custom_domain": true }]
 }

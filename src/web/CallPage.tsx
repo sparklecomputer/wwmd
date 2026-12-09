@@ -5,6 +5,7 @@ import { FRAMEWORK, defOf } from "../shared/site.ts";
 import { formatStamp } from "../shared/transcript.ts";
 import { Gauge } from "./Gauge.tsx";
 import { Link, PoweredBy, Spark } from "./chrome.tsx";
+import { deleteTokenOf, forgetDeleteToken } from "./mine.ts";
 
 function toneOf(kind: string) {
   return defOf(kind)?.tone ?? "flat";
@@ -172,6 +173,26 @@ function Results({ call }: { call: CallView }) {
   const [copied, setCopied] = useState(false);
   const [onlyMoments, setOnlyMoments] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
+  /** Only the browser that uploaded the transcript has this, so only it is offered the delete. */
+  const [deleteToken] = useState(() => deleteTokenOf(call.id));
+  const [removing, setRemoving] = useState<"no" | "asking" | "deleting" | "done">("no");
+  const [removeError, setRemoveError] = useState<string | null>(null);
+
+  const remove = async () => {
+    if (!deleteToken) return;
+    setRemoving("deleting");
+    setRemoveError(null);
+    try {
+      const res = await fetch(`/api/calls/${call.id}`, { method: "DELETE", headers: { "X-Delete-Token": deleteToken } });
+      // Already gone counts as deleted.
+      if (!res.ok && res.status !== 404) throw new Error(((await res.json()) as ApiError).error);
+      forgetDeleteToken(call.id);
+      setRemoving("done");
+    } catch (err) {
+      setRemoveError(err instanceof Error && err.message ? err.message : "We couldn't delete it. Try again.");
+      setRemoving("asking");
+    }
+  };
 
   const byTurn = useMemo(() => {
     const map = new Map<string, Found[]>();
@@ -206,6 +227,18 @@ function Results({ call }: { call: CallView }) {
   const tone = (m: Found) => (costly.has(m.id) ? "bad" : toneOf(m.kind));
   const turns = onlyMoments ? call.turns.filter((t) => byTurn.has(t.id)) : call.turns;
 
+  if (removing === "done") {
+    return (
+      <section className="notice">
+        <h1>Deleted</h1>
+        <p>The transcript, its moments and this result are gone from Sparkle. The link no longer opens anything.</p>
+        <Link to="/" className="primary">
+          Score another {FRAMEWORK.noun}
+        </Link>
+      </section>
+    );
+  }
+
   return (
     <>
       <section className="result-top">
@@ -226,6 +259,26 @@ function Results({ call }: { call: CallView }) {
               Score another {FRAMEWORK.noun}
             </Link>
           </div>
+          {deleteToken && (
+            <p className="result-delete">
+              {removing === "no" ? (
+                <button className="linkish danger" onClick={() => setRemoving("asking")}>
+                  Delete this result
+                </button>
+              ) : (
+                <>
+                  Delete the transcript and this result for good?{" "}
+                  <button className="linkish danger" disabled={removing === "deleting"} onClick={() => void remove()}>
+                    {removing === "deleting" ? "Deleting…" : "Yes, delete it"}
+                  </button>{" "}
+                  <button className="linkish" disabled={removing === "deleting"} onClick={() => setRemoving("no")}>
+                    Keep it
+                  </button>
+                </>
+              )}
+              {removeError && <span className="error"> {removeError}</span>}
+            </p>
+          )}
         </div>
         <div className="card result-gauge">
           <Gauge value={score.total} />

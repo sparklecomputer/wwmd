@@ -27,8 +27,32 @@ transcript ─► parse into turns ─► Sparkle import ─► moments stream b
 5. `score()` adds the moments up. No model is involved: the same moments always give the same
    score, and every point links to the line that earned it.
 
-There's no database. A result page (`/c/cnv_…`) is rebuilt from the Sparkle conversation's turns and
-moments, which Sparkle keeps for 30 days. Anyone with a result's link can open it.
+### Where the data lives
+
+The site has no database. A transcript, its turns and its moments live in Sparkle, in the
+organization the API key belongs to, and a result page (`/c/cnv_…`) is rebuilt from them every time
+it's opened. Nothing is cached. Sparkle keeps a conversation for 30 days. Anyone with a result's
+link can open it.
+
+Whoever uploads a transcript can delete it sooner. The upload returns a random token, which the page
+keeps in that browser's local storage; Sparkle keeps only its hash, in the conversation's metadata.
+"Delete this result" shows in that browser alone, and erases the conversation from Sparkle. To give
+people another way to ask, set `contact` to an email address in `src/shared/wwmd.ts` and it appears in the
+footer.
+
+The one thing the Worker stores is today's count of uploads, in a Durable Object.
+
+### Guards against abuse
+
+Nobody signs in, and every upload costs Sparkle minutes, so:
+
+| Guard | What it does | Where it's set |
+|-------|--------------|----------------|
+| Bot check | An upload needs a [Turnstile](https://developers.cloudflare.com/turnstile/) token, which the Worker checks with Cloudflare. Off until both Turnstile secrets are set. | Secrets `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` |
+| Daily ceiling | The site takes 200 uploads a day (UTC) from everyone together, then asks people to come back tomorrow. | `DAILY_LIMIT` in `wrangler.jsonc` |
+| Upload rate | One visitor can score 6 meetings a minute. | `SCORE_LIMITER` in `wrangler.jsonc` |
+| Read rate | One visitor can open, follow or delete results 120 times a minute. | `READ_LIMITER` in `wrangler.jsonc` |
+| Size | A transcript is at most 600,000 characters and 1,000 turns. | `src/shared/transcript.ts` |
 
 | File | Holds |
 |------|-------|
@@ -79,7 +103,7 @@ scored itself.
 | `pnpm score <file> <speaker>` | Score one transcript and print every moment Sparkle found |
 | `pnpm test` | Parser and scoring tests |
 | `pnpm typecheck` | Type check |
-| `pnpm deploy` | Build and deploy to Cloudflare Workers |
+| `pnpm run deploy` | Build and deploy to Cloudflare Workers |
 
 ## Change what it listens for
 
@@ -95,8 +119,16 @@ real transcripts: put them in `fixtures/`, which is ignored.
 It runs as one Cloudflare Worker, which holds the Sparkle key and serves the pages.
 
 ```bash
+pnpm run deploy
 pnpm exec wrangler secret put SPARKLE_API_KEY   # a live key
-pnpm deploy
+```
+
+To turn on the bot check, create a Turnstile widget in the Cloudflare dashboard for the site's
+hostname, then give the Worker its two keys:
+
+```bash
+pnpm exec wrangler secret put TURNSTILE_SITE_KEY
+pnpm exec wrangler secret put TURNSTILE_SECRET_KEY
 ```
 
 Once the domain is chosen, add its zone to the same Cloudflare account, then put

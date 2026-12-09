@@ -82,7 +82,14 @@ export function Footer() {
         <a href={SPARKLE_URL} target="_blank" rel="noreferrer">
           Sparkle
         </a>{" "}
-        to be read and is kept for 30 days. Anyone with a result's link can open it.
+        to be read and is kept for 30 days. Anyone with a result's link can open it. You can delete a result sooner from the browser
+        that uploaded it.
+        {FRAMEWORK.contact && (
+          <>
+            {" "}
+            To have one removed another way, write to <a href={`mailto:${FRAMEWORK.contact}`}>{FRAMEWORK.contact}</a>.
+          </>
+        )}
       </p>
     </footer>
   );

@@ -1,11 +1,13 @@
-import { useMemo, useRef, useState, type DragEvent } from "react";
-import type { ApiError, CreateCallRequest } from "../shared/api.ts";
+import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
+import type { ApiError, CreateCallRequest, CreatedCall, SiteConfig } from "../shared/api.ts";
 import { SPARKLE_URL } from "../shared/framework.ts";
 import { FRAMEWORK, defOf } from "../shared/site.ts";
 import { TranscriptError, formatStamp, guessSeller, parseTranscript, type ParsedTranscript } from "../shared/transcript.ts";
 import { navigate } from "./App.tsx";
+import { BotCheck } from "./BotCheck.tsx";
 import { Gauge } from "./Gauge.tsx";
 import { RichText, Spark } from "./chrome.tsx";
+import { rememberDeleteToken } from "./mine.ts";
 import { SAMPLES } from "./samples.ts";
 
 /** The notetakers whose transcript exports the parser has been written against. */
@@ -22,6 +24,17 @@ export function Landing() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  /** Whether the site has a bot check, which isn't known until the Worker says. */
+  const [config, setConfig] = useState<SiteConfig | null>(null);
+  const [botToken, setBotToken] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    fetch("/api/config")
+      .then((res) => res.json() as Promise<SiteConfig>)
+      .then(setConfig, () => setConfig({ turnstileSiteKey: null }));
+  }, []);
+  const siteKey = config?.turnstileSiteKey ?? null;
 
   const parsed = useMemo<{ transcript?: ParsedTranscript; error?: string }>(() => {
     if (!text.trim()) return {};
@@ -69,14 +82,18 @@ export function Landing() {
     setSending(true);
     setError(null);
     try {
-      const body: CreateCallRequest = { transcript: text, self: self, title: title || undefined };
+      const body: CreateCallRequest = { transcript: text, self, title: title || undefined, turnstileToken: botToken ?? undefined };
       const res = await fetch("/api/calls", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      const data = (await res.json()) as { id: string } | ApiError;
+      const data = (await res.json()) as CreatedCall | ApiError;
       if (!res.ok || "error" in data) throw new Error("error" in data ? data.error : "Something went wrong. Try again.");
+      rememberDeleteToken(data.id, data.deleteToken);
       navigate(`/c/${data.id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Try again.");
       setSending(false);
+      // The token went with the upload that failed. Ask for another.
+      setBotToken(null);
+      setAttempt((n) => n + 1);
     }
   };
 
@@ -175,8 +192,9 @@ export function Landing() {
                     ))}
                   </div>
                 </fieldset>
-                <button className="primary" disabled={!self || sending} onClick={() => void submit()}>
-                  {sending ? "Sending it to Sparkle…" : `Score my ${FRAMEWORK.noun}`}
+                {siteKey && <BotCheck siteKey={siteKey} onToken={setBotToken} attempt={attempt} />}
+                <button className="primary" disabled={!self || sending || !config || (!!siteKey && !botToken)} onClick={() => void submit()}>
+                  {sending ? "Sending it to Sparkle…" : siteKey && !botToken ? "Checking you're not a bot…" : `Score my ${FRAMEWORK.noun}`}
                 </button>
                 {error && <p className="error">{error}</p>}
               </>

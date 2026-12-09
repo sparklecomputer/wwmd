@@ -26,11 +26,25 @@ export interface CallView {
   score: Score;
 }
 
+/** What the page needs to know before an upload. */
+export interface SiteConfig {
+  /** The Turnstile widget's site key, or null when the site runs without a bot check. */
+  turnstileSiteKey: string | null;
+}
+
+export interface CreatedCall {
+  id: string;
+  /** Deletes the result. The page keeps it in the browser that uploaded. */
+  deleteToken: string;
+}
+
 export interface CreateCallRequest {
   transcript: string;
   /** The speaker key of the person being coached (the seller, the leader), from the parsed transcript. */
   self: string;
   title?: string;
+  /** From the page's Turnstile widget, when the site has a bot check. */
+  turnstileToken?: string;
 }
 
 export interface ApiError {

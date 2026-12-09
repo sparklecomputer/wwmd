@@ -124,6 +124,8 @@ export interface Framework {
   dial: { low: string; high: string };
   /** What the two roles are called, and how the page asks which speaker is the coached one. */
   roles: { self: string; other: string; ask: string };
+  /** An address people can write to, to have a result removed. Shown in the footer when set. */
+  contact?: string;
   /** "call" or "meeting" */
   noun: string;
   moments: MomentDef[];

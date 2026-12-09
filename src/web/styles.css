@@ -891,6 +891,20 @@ button.stamp:hover {
   margin-top: 24px;
 }
 
+.result-delete {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.danger {
+  color: var(--red);
+}
+
+.bot-check:not(:empty) {
+  margin-bottom: 12px;
+}
+
 .result-gauge {
   padding: 26px 26px 22px;
 }
