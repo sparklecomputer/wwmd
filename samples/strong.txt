@@ -1,0 +1,30 @@
+[0:00] Maya: Morning Jon. Before we get into it, what's one good thing from this week?
+[0:06] Jon: My daughter rode her bike without training wheels on Sunday. And at work, the new search index went out with zero rollbacks.
+[0:15] Maya: I love that. Okay, last week's actions. You committed to closing the two backend candidates by Friday. Did that happen?
+[0:24] Jon: One of them. Lena signed on Thursday. The other one is not done.
+[0:30] Maya: What got in the way?
+[0:33] Jon: I waited three days for comp approval before I could send the offer, and by then he had taken another job.
+[0:41] Maya: Thank you for saying it straight. What habit would stop that from happening again?
+[0:47] Jon: I get comp pre-approved before the final interview, not after.
+[0:52] Maya: Good. What's the top issue you want to work on today?
+[0:56] Jon: The mobile release. We've slipped twice and I think we're about to slip a third time.
+[1:03] Maya: What do you think is really going on there?
+[1:07] Jon: Honestly, design keeps changing the checkout flow after we've started building it. Every change costs us about a week, and nobody tells me until the files show up.
+[1:19] Maya: Let me check I've got it. I think I heard you say the dates slip because the checkout designs change after the build has started, and you find out late. Is that right?
+[1:30] Jon: Yes. And it makes me look like I can't hit a date.
+[1:35] Maya: That sounds frustrating. Is there more?
+[1:38] Jon: No, that's the core of it.
+[1:41] Maya: Before I weigh in, what's your proposed solution?
+[1:45] Jon: A design freeze two weeks before each release. Anything after the freeze goes into the next release unless you personally approve it.
+[1:55] Maya: I like it. I helped create this, because I told Priya she could keep iterating right up to launch. That one's on me. Let's try the freeze for the next two releases.
+[2:07] Jon: Great. I'll write up the freeze rule and send it to Priya and you by Wednesday noon.
+[2:13] Maya: And I'll tell Priya about the freeze in our one-on-one tomorrow, before she gets your note. Okay. What feedback do you have for me?
+[2:22] Jon: Truthfully, in Monday's leadership meeting you answered the pricing question before anyone else had spoken, and after that nobody disagreed with you.
+[2:32] Maya: Thank you. I accept that. On Monday I'll ask everyone to write their view down before I say mine.
+[2:40] Jon: That would help.
+[2:42] Maya: One for you. I like that you ran the outage review yourself and had the write-up out the same day. I wish that you'd told me about the outage when it started, not two hours in. My request is a text within fifteen minutes next time.
+[2:57] Jon: Fair. I'll text you within fifteen minutes of any outage, starting now.
+[3:02] Maya: Thank you. And I appreciate you for staying on Tuesday night to walk the support team through the new search. Three of them told me it was the first time they understood it.
+[3:13] Jon: Thank you.
+[3:15] Maya: So, actions. You: comp pre-approval before final interviews from now on, and the freeze write-up by Wednesday noon. Me: Priya tomorrow, and written views first on Monday. Anything I missed?
+[3:28] Jon: No, that's all of it.

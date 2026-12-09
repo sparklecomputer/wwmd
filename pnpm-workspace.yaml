@@ -1,0 +1,5 @@
+# Supply-chain guard: never resolve a version published in the last 3 days (minutes).
+minimumReleaseAge: 4320
+
+# Dependency lifecycle scripts stay off (pnpm 10's default). Allow one here only after reading it.
+onlyBuiltDependencies: []

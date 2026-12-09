@@ -1,0 +1,27 @@
+Ravi: Okay, let's make this quick, I've got a board prep call right after. Where are we on the mobile release?
+Theo: We're going to slip again. Design changed the checkout flow on Monday, after we had already built it.
+Ravi: Again? This is the third time. How is it possible that nobody on your team saw this coming?
+Theo: We did raise it. I mentioned in standup two weeks ago that the designs weren't final.
+Ravi: Yeah, but mentioning it in standup isn't the same as managing it. You never push back on design, that's the real problem here.
+Theo: I'd say it's more that we find out about the changes after the fact. Nobody tells us until the files show up.
+Ravi: Fine. What would you do about it?
+Theo: A design freeze two weeks before each release. Anything later waits for the next one.
+Ravi: No, a freeze won't work, design needs room to iterate. Here's what we're going to do. You pull two people off the billing project and put them on mobile until it ships.
+Theo: That will push billing out. Finance is waiting on the invoicing piece for the quarter close.
+Ravi: Billing can wait. Just do it the way I said.
+Theo: Okay. I also wanted to talk about hiring. I think we lost the backend candidate because the comp approval took so long.
+Ravi: That's not really what happened. He was never going to take it, he was using us for leverage.
+Theo: Maybe. It did take three days to get the number approved though.
+Ravi: We should probably speed that up. Someone should talk to finance about it at some point.
+Theo: Do you want me to do that?
+Ravi: Yes. You talk to Nadia in finance and bring me a faster approval process by next Friday.
+Theo: Will do, next Friday.
+Ravi: What else?
+Theo: The outage on Tuesday. I ran the review and sent the write-up the same day.
+Ravi: Right, good job on that. Although I should have heard about it sooner, I looked ridiculous finding out from a customer.
+Theo: I can flag things faster. Is there a way you'd like me to do that?
+Ravi: Just use your judgment. You're a senior person, I shouldn't have to spell it out.
+Theo: Understood. One more thing. I've been feeling stretched pretty thin across mobile, billing and hiring.
+Ravi: Everybody's stretched, that's what a startup is. Anyway, I have to jump. We'll try to sort out the priorities sometime next week.
+Theo: Okay. Thanks, Ravi.
+Ravi: Thanks. Good talk.
