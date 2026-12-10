@@ -57,6 +57,7 @@ function ours(metadata: Record<string, unknown> | null | undefined): boolean {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/c/")) return unlisted(await env.ASSETS.fetch(request));
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     try {
       return await route(request, url, env);
@@ -65,6 +66,19 @@ export default {
     }
   },
 };
+
+/**
+ * A result is open to anyone with its link, and to nobody else: search engines are told not to list
+ * it, and a link clicked on it doesn't tell the next site where the visitor came from.
+ */
+function unlisted(page: Response): Response {
+  const response = new Response(page.body, page);
+  response.headers.set("X-Robots-Tag", UNLISTED);
+  response.headers.set("Referrer-Policy", "no-referrer");
+  return response;
+}
+
+const UNLISTED = "noindex, nofollow, noarchive";
 
 async function route(request: Request, url: URL, env: Env): Promise<Response> {
   const parts = url.pathname.split("/").filter(Boolean); // ["api", "calls", id?, "stream"?]
@@ -303,6 +317,7 @@ async function streamCall(request: Request, id: string, sparkle: Sparkle): Promi
   return new Response(upstream.body, {
     headers: {
       "Content-Type": "text/event-stream",
+      "X-Robots-Tag": UNLISTED,
       "Cache-Control": "no-cache, no-transform",
       "X-Accel-Buffering": "no",
     },
@@ -312,7 +327,7 @@ async function streamCall(request: Request, id: string, sparkle: Sparkle): Promi
 function json<T>(body: T, status = 200, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers },
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": UNLISTED, ...headers },
   });
 }
 

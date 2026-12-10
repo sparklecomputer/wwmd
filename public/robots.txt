@@ -1,0 +1,4 @@
+# The landing page can be listed. Result pages (/c/...) are kept out of search with a noindex
+# header instead of a Disallow here: a crawler has to be able to fetch a page to see that header.
+User-agent: *
+Allow: /

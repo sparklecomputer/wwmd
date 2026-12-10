@@ -6,8 +6,13 @@
   "assets": {
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/c/*"]
   },
+  // The domain's zone has to be in the same Cloudflare account. Cloudflare makes the DNS record.
+  "routes": [
+    { "pattern": "wwmd.ceo", "custom_domain": true },
+    { "pattern": "www.wwmd.ceo", "custom_domain": true }
+  ],
   "observability": { "enabled": true },
   // The most uploads the site takes in one day (UTC), whoever they come from. A Durable Object
   // keeps the count.
@@ -24,5 +29,4 @@
   //   SPARKLE_API_KEY       the Sparkle API key
   //   TURNSTILE_SITE_KEY    optional: with these two, an upload has to pass Cloudflare's bot check
   //   TURNSTILE_SECRET_KEY
-  // Once the domain is chosen, add: "routes": [{ "pattern": "<domain>", "custom_domain": true }]
 }
