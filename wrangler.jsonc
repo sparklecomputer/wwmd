@@ -6,9 +6,14 @@
   "assets": {
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/c/*"]
+    // The Worker sees every request but the built files, so it can send www to the bare domain.
+    "run_worker_first": ["/*", "!/assets/*"]
   },
-  // The domain's zone has to be in the same Cloudflare account. Cloudflare makes the DNS record.
+  // The site has one address, its own domain: no workers.dev address and no preview addresses.
+  "workers_dev": false,
+  "preview_urls": false,
+  // The domain's zone has to be in the same Cloudflare account. Cloudflare makes the DNS records.
+  // www only redirects to the bare domain, which the Worker does.
   "routes": [
     { "pattern": "wwmd.ceo", "custom_domain": true },
     { "pattern": "www.wwmd.ceo", "custom_domain": true }
